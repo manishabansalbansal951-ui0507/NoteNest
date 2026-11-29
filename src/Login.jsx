@@ -1,10 +1,11 @@
 import { useState } from 'react';
-const [showPassword, setShowPassword] = useState(false);
+
 import './Login.css';
 
 function Login({ onLogin }) {
   const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
   const API_URL = 'https://notenest-backend-6a8o.onrender.com';
 
