@@ -1,4 +1,5 @@
 import { useState } from 'react';
+const [showPassword, setShowPassword] = useState(false);
 import './Login.css';
 
 function Login({ onLogin }) {
@@ -121,12 +122,24 @@ function Login({ onLogin }) {
               required
             />
 
-            <input
-              type="password"
-              name="password"
-              placeholder="Password"
-              required
-            />
+            <div className="password-wrapper">
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Password"
+                required
+              />
+
+              <span
+                className="password-eye"
+                onClick={() => setShowPassword(!showPassword)}
+                role="button"
+                tabIndex={0}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? "🙈" : "👁️"}
+              </span>
+            </div>
 
             <button type="submit" disabled={loading}>
               {loading
