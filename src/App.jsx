@@ -21,7 +21,7 @@ import About from './pages/About';
 function App() {
   const navigate = useNavigate();
 
-  const API_URL = import.meta.env.VITE_API_URL;
+  const API_URL = import.meta.env.VITE_API_URL || 'https://notenest-backend-6a8o.onrender.com';
 
   // STATES
   const [count, setCount] = useState(0);
