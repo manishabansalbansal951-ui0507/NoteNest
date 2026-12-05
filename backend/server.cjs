@@ -5,6 +5,12 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
 const multer = require('multer');
+const {
+    S3Client,
+    PutObjectCommand,
+    GetObjectCommand,
+    DeleteObjectCommand
+} = require('@aws-sdk/client-s3');
 const path = require('path');
 const fs = require('fs');
 
@@ -13,6 +19,18 @@ const User = require('./models/user');
 const Note = require('./models/Note');
 
 dotenv.config();
+
+// FILEBASE CONNECTION
+const s3 = new S3Client({
+    endpoint: 'https://s3.filebase.io',
+    region: 'auto',
+    credentials: {
+        accessKeyId: process.env.FILEBASE_KEY,
+        secretAccessKey: process.env.FILEBASE_SECRET
+    }
+});
+
+const FILEBASE_BUCKET = process.env.FILEBASE_BUCKET;
 
 const app = express();
 
@@ -25,28 +43,43 @@ app.use(cors({
 
 app.use(express.json());
 
-const uploadsDir = path.join(__dirname, 'uploads');
+const uploadsDir = process.env.UPLOADS_DIR || path.join(__dirname, 'uploads');
 
 if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-app.use('/uploads', express.static(uploadsDir));
+// GET PDF FROM FILEBASE
+app.get('/uploads/:filename', async (req, res) => {
+    try {
+        const filename = path.basename(req.params.filename);
 
-// PDF STORAGE
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, uploadsDir);
-    },
+        const result = await s3.send(new GetObjectCommand({
+            Bucket: FILEBASE_BUCKET,
+            Key: filename
+        }));
 
-    filename: (req, file, cb) => {
-        const uniqueName = Date.now() + '-' +
-            Math.round(Math.random() * 1E9) + '.pdf';
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader(
+            'Content-Disposition',
+            `inline; filename="${filename}"`
+        );
 
-        cb(null, uniqueName);
+        result.Body.pipe(res);
+
+    } catch (error) {
+        console.error('PDF fetch error:', error);
+
+        if (!res.headersSent) {
+            res.status(404).json({
+                message: 'PDF not found!'
+            });
+        }
     }
 });
 
+// PDF STORAGE
+const storage = multer.memoryStorage();
 const upload = multer({
     storage,
     limits: {
@@ -281,27 +314,39 @@ app.get('/my-notes', authenticate, async (req, res) => {
     }
 });
 
-// UPLOAD PDF
+// UPLOAD PDF TO FILEBASE
 app.post('/upload-note', authenticate, upload.single('file'), async (req, res) => {
+    let uploadedKey = null;
+
     try {
         const { title, subject, description } = req.body;
 
         if (!title || !subject || !description || !req.file) {
-            if (req.file) {
-                fs.unlinkSync(req.file.path);
-            }
-
             return res.status(400).json({
                 message: 'Please fill all fields and select a PDF!'
             });
         }
+
+        const uniqueName = Date.now() + '-' +
+            Math.round(Math.random() * 1E9) + '.pdf';
+        console.log("FILEBASE UPLOAD STARTED");
+        await s3.send(new PutObjectCommand({
+            Bucket: FILEBASE_BUCKET,
+            Key: uniqueName,
+            Body: req.file.buffer,
+            ContentType: 'application/pdf'
+        }));
+
+
+        console.log("FILEBASE UPLOAD SUCCESSFUL:", uniqueName);
+        uploadedKey = uniqueName;
 
         const note = await Note.create({
             title,
             subject,
             description,
             fileName: req.file.originalname,
-            fileUrl: `/uploads/${req.file.filename}`,
+            fileUrl: `/uploads/${uniqueName}`,
             uploadedBy: req.user._id
         });
 
@@ -313,8 +358,15 @@ app.post('/upload-note', authenticate, upload.single('file'), async (req, res) =
     } catch (error) {
         console.error('Upload error:', error);
 
-        if (req.file && fs.existsSync(req.file.path)) {
-            fs.unlinkSync(req.file.path);
+        if (uploadedKey) {
+            try {
+                await s3.send(new DeleteObjectCommand({
+                    Bucket: FILEBASE_BUCKET,
+                    Key: uploadedKey
+                }));
+            } catch (deleteError) {
+                console.error('Filebase cleanup error:', deleteError);
+            }
         }
 
         res.status(500).json({
@@ -322,7 +374,6 @@ app.post('/upload-note', authenticate, upload.single('file'), async (req, res) =
         });
     }
 });
-
 // EDIT NOTE
 app.put('/notes/:id', authenticate, async (req, res) => {
     try {
@@ -371,13 +422,16 @@ app.delete('/notes/:id', authenticate, async (req, res) => {
             });
         }
 
+        // Get PDF filename
         const filename = path.basename(note.fileUrl);
-        const filePath = path.join(uploadsDir, filename);
 
-        if (fs.existsSync(filePath)) {
-            fs.unlinkSync(filePath);
-        }
+        // Delete PDF from Filebase
+        await s3.send(new DeleteObjectCommand({
+            Bucket: FILEBASE_BUCKET,
+            Key: filename
+        }));
 
+        // Delete note details from MongoDB
         await note.deleteOne();
 
         res.json({
@@ -385,12 +439,13 @@ app.delete('/notes/:id', authenticate, async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Delete error:', error);
+
         res.status(500).json({
             message: 'Unable to delete note!'
         });
     }
 });
-
 // ERROR HANDLER
 app.use((error, req, res, next) => {
     console.error(error.message);
