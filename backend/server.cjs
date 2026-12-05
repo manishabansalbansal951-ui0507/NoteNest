@@ -321,6 +321,12 @@ app.post('/upload-note', authenticate, upload.single('file'), async (req, res) =
     try {
         const { title, subject, description } = req.body;
 
+        if (req.body.copyrightConfirmed !== 'true') {
+    return res.status(400).json({
+        message: 'Please accept the Copyright Policy before uploading!'
+    });
+}
+
         if (!title || !subject || !description || !req.file) {
             return res.status(400).json({
                 message: 'Please fill all fields and select a PDF!'

@@ -1246,3 +1246,123 @@ textarea::placeholder {
     margin: 25px 15px;
   }
 }
+
+/* EXPLORE NOTES PAGE FIX */
+
+.explore-page {
+  max-width: 1250px;
+  margin: 50px auto;
+  padding: 30px;
+}
+
+.explore-page > h1 {
+  color: var(--primary-dark);
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.explore-page > p {
+  color: var(--text);
+  line-height: 1.7;
+}
+
+.explore-page > input {
+  width: 65%;
+  margin: 20px 12px 25px 0;
+}
+
+.explore-page > select {
+  min-width: 180px;
+}
+
+.explore-page .notes-container {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.explore-page .note-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.explore-page .note-card button,
+.explore-page .note-card a {
+  margin: 7px 5px 0 0;
+}
+
+.explore-page .view-pdf-btn {
+  display: inline-block;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  padding: 10px 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.explore-page .view-pdf-btn:hover {
+  background: #cce9d8;
+}
+
+@media (max-width: 900px) {
+  .explore-page .notes-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .explore-page {
+    padding: 20px 15px;
+  }
+
+  .explore-page > input {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  .explore-page > select {
+    width: 100%;
+  }
+
+  .explore-page .notes-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* COPYRIGHT CONFIRMATION */
+
+.copyright-confirmation {
+  margin: 8px 0;
+  padding: 15px;
+  background: #f0f8f2;
+  border: 1px solid #dcebe0;
+  border-radius: 10px;
+}
+
+.copyright-confirmation label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.copyright-confirmation input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  margin: 3px 0 0;
+  accent-color: #168568;
+  cursor: pointer;
+}
+
+.copyright-confirmation span {
+  color: #52665b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.copyright-confirmation a {
+  color: #168568;
+  font-weight: 700;
+  text-decoration: none;
+}

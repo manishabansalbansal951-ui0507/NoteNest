@@ -5,6 +5,7 @@ import Login from './Login';
 import heroImage from './assets/hero.png';
 import Bookmarks from './pages/Bookmarks';
 import Notifications from './pages/Notifications';
+import CopyrightPolicy from './pages/CopyrightPolicy';
 import {
   Routes,
   Route,
@@ -402,7 +403,18 @@ const addNotification = (title, message) => {
           </>
         }
       />
+       
+       {/* COPYRIGHT POLICY */}
 
+      <Route
+        path="/copyright-policy"
+        element={
+          <>
+            <Navbar title="NoteNest" />
+            <CopyrightPolicy />
+          </>
+        }
+      />
       {/* DEFAULT ROUTE */}
 
       <Route
@@ -762,6 +774,7 @@ const addNotification = (title, message) => {
                     <a href="/explore">Explore Notes</a>
                     <a href="/upload">Upload Notes</a>
                     <a href="/about">About Us</a>
+                    <a href="/copyright-policy">Copyright Policy</a>
                     </div>
 
                     <div className="footer-contact">

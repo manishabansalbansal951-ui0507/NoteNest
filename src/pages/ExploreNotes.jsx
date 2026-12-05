@@ -190,17 +190,14 @@ function ExploreNotes({ notes = [] }) {
 
                 {note.fileUrl && (
                   <>
-
                     <a
                       href={`${API_URL}${note.fileUrl}`}
                       target="_blank"
                       rel="noopener noreferrer"
+                      className="view-pdf-btn"
                     >
-                      <button type="button">
-                        View PDF →
-                      </button>
+                      View PDF →
                     </a>
-
                     <button
                       type="button"
                       onClick={() => handleDownload(note)}

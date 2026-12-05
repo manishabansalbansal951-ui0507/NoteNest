@@ -30,6 +30,7 @@ function Navbar({ title }) {
     { name: '❤️ Bookmarks', path: '/bookmarks' },
     { name: 'Profile', path: '/profile' },
     { name: 'About', path: '/about' },
+    { name: 'Copyright Policy', path: '/copyright-policy' },
     { name: 'Login', path: '/login' }
   ];
 

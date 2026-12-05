@@ -5,6 +5,7 @@ function UploadNotes({ onUpload }) {
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [file, setFile] = useState(null);
+  const [copyrightConfirmed, setCopyrightConfirmed] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const API_URL = 'https://notenest-backend-6a8o.onrender.com';
@@ -22,6 +23,11 @@ function UploadNotes({ onUpload }) {
       return;
     }
 
+    if (!copyrightConfirmed) {
+      alert("Please accept the Copyright Policy before uploading!");
+      return;
+    }
+
     const token = localStorage.getItem('token');
 
     if (!token) {
@@ -35,6 +41,7 @@ function UploadNotes({ onUpload }) {
     formData.append('subject', subject);
     formData.append('description', description);
     formData.append('file', file);
+    formData.append('copyrightConfirmed', 'true');
 
     try {
       setLoading(true);
@@ -65,6 +72,7 @@ function UploadNotes({ onUpload }) {
       setSubject('');
       setDescription('');
       setFile(null);
+      setCopyrightConfirmed(false);
 
       e.target.reset();
 
@@ -110,6 +118,28 @@ function UploadNotes({ onUpload }) {
           accept=".pdf,application/pdf"
           onChange={(e) => setFile(e.target.files[0])}
         />
+
+        <div className="copyright-confirmation">
+          <label>
+            <input
+              type="checkbox"
+              checked={copyrightConfirmed}
+              onChange={(e) => setCopyrightConfirmed(e.target.checked)}
+            />
+
+            <span>
+              I confirm that this content is my original work or I have
+              permission to share it. I agree to the{' '}
+              <a
+                href="/copyright-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Copyright Policy
+              </a>.
+            </span>
+          </label>
+        </div>
 
         <button type="submit" disabled={loading}>
           {loading ? "Uploading..." : "Upload PDF"}
